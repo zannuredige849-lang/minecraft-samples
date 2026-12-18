@@ -1,0 +1,55 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "wend:wendigo": {
+        "volume": 1.0,
+        "pitch": [
+          0.8,
+          1.0
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.warden.idle",
+            "volume": 1.0,
+            "pitch": [
+              1.35,
+              1.6
+            ]
+          },
+          "hurt": {
+            "sound": "mob.skeleton.hurt",
+            "volume": 0.9,
+            "pitch": [
+              0.55,
+              0.7
+            ]
+          },
+          "death": {
+            "sound": "mob.warden.death",
+            "volume": 1.0,
+            "pitch": [
+              1.25,
+              1.4
+            ]
+          },
+          "attack": {
+            "sound": "mob.warden.attack",
+            "volume": 0.8,
+            "pitch": [
+              1.3,
+              1.5
+            ]
+          },
+          "step": {
+            "sound": "mob.skeleton.step",
+            "volume": 0.6,
+            "pitch": [
+              0.55,
+              0.7
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Wendigo (Behavior)",
+    "description": "Vanilla-plus forest stalker mob: deer-skull Wendigo",
+    "uuid": "5533b9fd-e038-42c7-8369-ed0aa2393e00",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "bdd4c198-3a36-4ecc-a02b-758614dbbb5b",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "446a610d-e32e-4200-af37-b1a984e456a9",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

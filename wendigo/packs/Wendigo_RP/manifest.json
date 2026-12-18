@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Wendigo (Resources)",
+    "description": "Vanilla-plus forest stalker mob: deer-skull Wendigo",
+    "uuid": "446a610d-e32e-4200-af37-b1a984e456a9",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "9dfeb4ae-cb3c-4dff-acd8-5199b03a3e40",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "5533b9fd-e038-42c7-8369-ed0aa2393e00",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
