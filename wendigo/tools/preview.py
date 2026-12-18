@@ -37,17 +37,17 @@ def sheet(model, base, glow, pose=None, scale=20):
     return out
 
 
+REF_CENTER = {"front": 326, "right": 904.5, "back": 1608.5, "left": 2312.5}
+
+
 def compare(model, base, glow, view, pose=None, scale=23.2):
-    """render `view` at the reference scale and place the reference crop beside it."""
+    """render `view` at the reference scale (23.2 px/unit, floor y=1381) next to the reference crop."""
     ref = Image.open(REF).convert("RGB")
     x0, x1 = REF_VIEWS[view]
     pad = 40
     crop = ref.crop((x0 - pad, 40, x1 + pad, 1450))
-    # z=0 sits at the hoof centre (ref x=908) in the right view; body centre in the front view
-    cxpx = (908 - (x0 - pad)) if view == "right" else crop.width / 2.0
-    center = ((cxpx - crop.width / 2.0) / scale * (-1 if view == "right" else 1), 0)
-    if view == "right":
-        center = ((cxpx - crop.width / 2.0) / scale, 0)
+    cxpx = REF_CENTER[view] - (x0 - pad)
+    center = ((cxpx - crop.width / 2.0) / scale, 0)
     mine = mcgeo.render(model, base, glow, view, pose=pose, scale=scale,
                         size=(crop.width, crop.height), floor_y=0.0, center=center,
                         floor_margin=crop.height - (1381 - 40))
@@ -55,6 +55,13 @@ def compare(model, base, glow, view, pose=None, scale=23.2):
     out.paste(crop, (0, 0))
     out.paste(mine, (crop.width, 0))
     return out
+
+
+def overlay(model, base, glow, view, scale=23.2):
+    """50/50 blend of reference and render (alignment check)."""
+    c = compare(model, base, glow, view, scale=scale)
+    w = c.width // 2
+    return Image.blend(c.crop((0, 0, w, c.height)), c.crop((w, 0, 2 * w, c.height)), 0.5)
 
 
 if __name__ == "__main__":
@@ -66,5 +73,6 @@ if __name__ == "__main__":
     Image.fromarray(base).resize((model.tex[0] * 4, model.tex[1] * 4), Image.NEAREST).save(
         os.path.join(out_dir, "atlas.png"))
     if REF:
-        for v in ("right", "front"):
+        for v in ("front", "right", "back", "left"):
             compare(model, base, glow, v).save(os.path.join(out_dir, f"cmp_{v}.png"))
+            overlay(model, base, glow, v).save(os.path.join(out_dir, f"ovl_{v}.png"))
