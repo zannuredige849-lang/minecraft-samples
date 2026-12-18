@@ -1,0 +1,173 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "wend:wendigo",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false,
+      "spawn_category": "monster"
+    },
+    "component_groups": {
+      "wend:stalking": {
+        "minecraft:movement": {
+          "value": 0.22
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 7,
+          "speed_multiplier": 0.8
+        }
+      },
+      "wend:hunting": {
+        "minecraft:movement": {
+          "value": 0.3
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "wendigo",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 60,
+        "max": 60
+      },
+      "minecraft:attack": {
+        "damage": 7,
+        "effect_name": "slowness",
+        "effect_duration": 3
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 3.4
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "jump_prevented_value": 0.5625
+      },
+      "minecraft:follow_range": {
+        "value": 32,
+        "max": 32
+      },
+      "minecraft:knockback_resistance": {
+        "value": 0.4
+      },
+      "minecraft:nameable": {},
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/wendigo.json"
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 12 : 0"
+      },
+      "minecraft:ambient_sound_interval": {
+        "event_name": "ambient",
+        "value": 8.0,
+        "range": 12.0
+      },
+      "minecraft:on_target_acquired": {
+        "event": "wend:start_hunting",
+        "target": "self"
+      },
+      "minecraft:on_target_escape": {
+        "event": "wend:stop_hunting",
+        "target": "self"
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "reselect_targets": true,
+        "within_radius": 24.0,
+        "entity_types": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "villager"
+                }
+              ]
+            },
+            "max_dist": 24
+          }
+        ]
+      },
+      "minecraft:behavior.melee_attack": {
+        "priority": 3,
+        "speed_multiplier": 1.15,
+        "track_target": true
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 10,
+        "probability": 0.03
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 9
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "wend:stalking"
+          ]
+        }
+      },
+      "wend:start_hunting": {
+        "remove": {
+          "component_groups": [
+            "wend:stalking"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wend:hunting"
+          ]
+        }
+      },
+      "wend:stop_hunting": {
+        "remove": {
+          "component_groups": [
+            "wend:hunting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "wend:stalking"
+          ]
+        }
+      }
+    }
+  }
+}

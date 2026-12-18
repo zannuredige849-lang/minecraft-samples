@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "wend:wendigo",
+      "materials": {
+        "default": "entity_alphatest",
+        "eyes": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wendigo/wendigo",
+        "eyes": "textures/entity/wendigo/wendigo_eyes"
+      },
+      "geometry": {
+        "default": "geometry.wend.wendigo"
+      },
+      "render_controllers": [
+        "controller.render.wend.wendigo",
+        "controller.render.wend.wendigo_eyes"
+      ],
+      "scripts": {
+        "pre_animation": [
+          "variable.walk = math.clamp(query.modified_move_speed * 2.5, 0.0, 1.0);",
+          "variable.phase = query.modified_distance_moved * 30.0;"
+        ],
+        "animate": [
+          "idle",
+          {
+            "walk": "query.modified_move_speed > 0.02"
+          },
+          "look_at_target",
+          "attack_controller"
+        ]
+      },
+      "animations": {
+        "idle": "animation.wend.wendigo.idle",
+        "walk": "animation.wend.wendigo.walk",
+        "look_at_target": "animation.wend.wendigo.look_at_target",
+        "attack": "animation.wend.wendigo.attack",
+        "attack_controller": "controller.animation.wend.wendigo.attack"
+      },
+      "spawn_egg": {
+        "base_color": "#D8D1BD",
+        "overlay_color": "#434E34"
+      }
+    }
+  }
+}
