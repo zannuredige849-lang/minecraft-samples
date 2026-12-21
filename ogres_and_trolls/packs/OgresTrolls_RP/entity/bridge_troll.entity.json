@@ -1,0 +1,46 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "ot:bridge_troll",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/ot/bridge_troll"
+   },
+   "geometry": {
+    "default": "geometry.ot.bridge_troll"
+   },
+   "render_controllers": [
+    "controller.render.ot.default",
+    "controller.render.ot.glow"
+   ],
+   "scripts": {
+    "pre_animation": [
+     "variable.walk = math.clamp(query.modified_move_speed * 2.5, 0.0, 1.0);",
+     "variable.phase = query.modified_distance_moved * 44.2;"
+    ],
+    "animate": [
+     "idle",
+     {
+      "walk": "query.modified_move_speed > 0.02"
+     },
+     "look_at_target",
+     "attack_controller"
+    ]
+   },
+   "animations": {
+    "idle": "animation.ot.bridge_troll.idle",
+    "walk": "animation.ot.bridge_troll.walk",
+    "look_at_target": "animation.ot.bridge_troll.look_at_target",
+    "attack": "animation.ot.bridge_troll.attack",
+    "attack_controller": "controller.animation.ot.attack"
+   },
+   "spawn_egg": {
+    "base_color": "#6C7178",
+    "overlay_color": "#759234"
+   }
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "ot:swamp_ogre",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/ot/swamp_ogre"
+   },
+   "geometry": {
+    "default": "geometry.ot.swamp_ogre"
+   },
+   "render_controllers": [
+    "controller.render.ot.default",
+    "controller.render.ot.glow"
+   ],
+   "scripts": {
+    "pre_animation": [
+     "variable.walk = math.clamp(query.modified_move_speed * 2.5, 0.0, 1.0);",
+     "variable.phase = query.modified_distance_moved * 64.0;"
+    ],
+    "animate": [
+     "idle",
+     {
+      "walk": "query.modified_move_speed > 0.02"
+     },
+     "look_at_target",
+     "attack_controller"
+    ]
+   },
+   "animations": {
+    "idle": "animation.ot.swamp_ogre.idle",
+    "walk": "animation.ot.swamp_ogre.walk",
+    "look_at_target": "animation.ot.swamp_ogre.look_at_target",
+    "attack": "animation.ot.swamp_ogre.attack",
+    "attack_controller": "controller.animation.ot.attack"
+   },
+   "spawn_egg": {
+    "base_color": "#4E6430",
+    "overlay_color": "#B93624"
+   }
+  }
+ }
+}

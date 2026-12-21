@@ -1,0 +1,12 @@
+entity.ot:hill_ogre.name=Hill Ogre
+item.spawn_egg.entity.ot:hill_ogre.name=Spawn Hill Ogre
+entity.ot:swamp_ogre.name=Swamp Ogre
+item.spawn_egg.entity.ot:swamp_ogre.name=Spawn Swamp Ogre
+entity.ot:ogre_warlord.name=Ogre Warlord
+item.spawn_egg.entity.ot:ogre_warlord.name=Spawn Ogre Warlord
+entity.ot:forest_troll.name=Forest Troll
+item.spawn_egg.entity.ot:forest_troll.name=Spawn Forest Troll
+entity.ot:frost_troll.name=Frost Troll
+item.spawn_egg.entity.ot:frost_troll.name=Spawn Frost Troll
+entity.ot:bridge_troll.name=Bridge Troll
+item.spawn_egg.entity.ot:bridge_troll.name=Spawn Bridge Troll

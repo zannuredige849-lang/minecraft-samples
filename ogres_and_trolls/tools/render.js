@@ -21,7 +21,7 @@ const page_fn = async ({ jobs, px, scale, cols, labels, bg }) => {
     const key = new THREE.DirectionalLight(0xfff4e2, .4); s.add(key, key.target);
     m.root.updateMatrixWorld(true);
     for (const [yaw, pitch, zoom] of j.cams) {
-      const hh = zoom || scale, c = new THREE.Vector3(0, hh - 3, -2);
+      const hh = zoom || scale, c = new THREE.Vector3(0, hh - 9, -2);
       if (zoom) { (m.bones.head).o.getWorldPosition(c); c.y += 3; }
       const cam = new THREE.OrthographicCamera(-hh, hh, hh, -hh, .1, 900), a = yaw * Math.PI / 180, b = pitch * Math.PI / 180;
       cam.position.set(c.x + 300 * Math.sin(a) * Math.cos(b), c.y + 300 * Math.sin(b), c.z - 300 * Math.cos(a) * Math.cos(b));

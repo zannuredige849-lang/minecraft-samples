@@ -1,0 +1,46 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "ot:forest_troll",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/ot/forest_troll"
+   },
+   "geometry": {
+    "default": "geometry.ot.forest_troll"
+   },
+   "render_controllers": [
+    "controller.render.ot.default",
+    "controller.render.ot.glow"
+   ],
+   "scripts": {
+    "pre_animation": [
+     "variable.walk = math.clamp(query.modified_move_speed * 2.5, 0.0, 1.0);",
+     "variable.phase = query.modified_distance_moved * 31.2;"
+    ],
+    "animate": [
+     "idle",
+     {
+      "walk": "query.modified_move_speed > 0.02"
+     },
+     "look_at_target",
+     "attack_controller"
+    ]
+   },
+   "animations": {
+    "idle": "animation.ot.forest_troll.idle",
+    "walk": "animation.ot.forest_troll.walk",
+    "look_at_target": "animation.ot.forest_troll.look_at_target",
+    "attack": "animation.ot.forest_troll.attack",
+    "attack_controller": "controller.animation.ot.attack"
+   },
+   "spawn_egg": {
+    "base_color": "#52716A",
+    "overlay_color": "#5C8A2D"
+   }
+  }
+ }
+}

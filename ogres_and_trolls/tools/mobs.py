@@ -434,13 +434,13 @@ def forest_troll():
     # stone axe
     x = -11
     m.bone("weapon", "rightForearm", (x, 6, 0), (72, 0, 0))
-    m.cube("weapon", (x - 1.5, -3, -1.5), (3, 25, 3), "bark")
+    m.cube("weapon", (x - 1.5, -1, -1.5), (3, 23, 3), "bark")
     m.cube("weapon", (x - 2, 14, -2), (4, 7, 4), "rope", dec={"east": [(0, 1, ["c..c", ".cc.", ".cc.", "c..c"])]})
     m.cube("weapon", (x - 1.5, 13, -9), (3, 9, 8), "stone", ov=(("crack", "stone", 2),))
     m.cube("weapon", (x - 1, 11, -12), (2, 13, 3), "stone", shade=.8)
     m.cube("weapon", (x - 1.5, 15, 2), (3, 5, 4), "stone", shade=-.3)
     m.cube("weapon", (x + 1.5, 9, 0), (1, 6, 3), "leaf", hem=3)
-    m.cube("weapon", (x - 2, -5, -2), (4, 3, 4), "bone")
+    m.cube("weapon", (x - 2, -3, -2), (4, 3, 4), "bone")
     m.ground(["rightFoot", "leftFoot"])
     return m
 

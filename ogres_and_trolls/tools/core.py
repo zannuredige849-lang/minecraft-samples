@@ -166,18 +166,22 @@ class Model:
         return t
 
     @staticmethod
-    def quantise(t, n):
+    def quantise(t, n, vis=None):
         """Round to ramp tones; faces big enough to read always carry at least 4 of them."""
         q = np.clip(np.rint(t), 0, n - 1).astype(int)
-        if t.size >= 20:
-            m, k = float(np.clip(t.mean(), 1.0, n - 2.0)), 1.0
-            while len(np.unique(q)) < 4 and k < 8:
+        vis = np.ones(t.shape, bool) if vis is None else vis
+        few = lambda: len(np.unique(q[vis])) < 4
+        if vis.sum() >= 20:
+            mu = t[vis].mean()
+            m, k = float(np.clip(mu, 1.0, n - 2.0)), 1.0
+            while few() and k < 8:
                 k *= 1.15
-                q = np.clip(np.rint(m + (t - t.mean()) * k), 0, n - 1).astype(int)
-            if len(np.unique(q)) < 4:  # flat or two-valued field: spread tones by rank instead
+                q = np.clip(np.rint(m + (t - mu) * k), 0, n - 1).astype(int)
+            if few():  # flat or two-valued field: spread tones by rank instead
                 lo = int(np.clip(round(m) - 1, 0, n - 4))
                 jj, ii = np.mgrid[0:t.shape[0], 0:t.shape[1]]
-                rank = np.argsort(np.argsort((t - .02 * (jj + ii)).ravel())).reshape(t.shape) / t.size
+                rank = np.zeros(t.shape)
+                rank[vis] = np.argsort(np.argsort((t - .02 * (jj + ii))[vis])) / vis.sum()
                 q = lo + 3 - np.digitize(1 - rank, (.18, .5, .82))
         return q
 
@@ -233,7 +237,17 @@ class Model:
                 rng = seed(self.name, b["name"], i, f)
                 mname = c["faces"].get(f, c["mat"])
                 kind, ramp = self.mats[mname]
-                q = self.quantise(self.field(kind, w, h, f, rng, len(ramp), c["size"], c["shade"]), len(ramp))
+                cut = np.zeros((h, w), bool)  # ragged cloth edge
+                if c["hem"] and f in ("north", "south", "east", "west"):
+                    lens = np.repeat(seed(self.name, b["name"], i, "hem").integers(0, c["hem"] + 1, w // 2 + 1), 2)[:w]
+                    if f == "south":
+                        lens = lens[::-1]
+                    if min(c["size"][0], c["size"][2]) <= 2 and f in ("east", "west"):  # edge of a cloth: match the front column
+                        fw = c["size"][0]
+                        fr = np.repeat(seed(self.name, b["name"], i, "hem").integers(0, c["hem"] + 1, fw // 2 + 1), 2)[:fw]
+                        lens = np.full(w, fr[0] if f == "east" else fr[-1])
+                    cut = np.arange(h)[::-1][:, None] < lens
+                q = self.quantise(self.field(kind, w, h, f, rng, len(ramp), c["size"], c["shade"]), len(ramp), ~cut)
                 self.report.append((b["name"], i, f, mname, w * h, len(np.unique(q))))
                 img = np.zeros((h, w, 4), np.uint8)
                 img[..., :3], img[..., 3] = np.array(ramp)[q], 255
@@ -246,15 +260,7 @@ class Model:
                                 continue
                             m, tone = self.legend[ch]
                             img[sy + yy, sx + xx, :3], img[sy + yy, sx + xx, 3] = self.mats[m][1][tone], 255
-                if c["hem"] and f in ("north", "south", "east", "west"):
-                    lens = np.repeat(seed(self.name, b["name"], i, "hem").integers(0, c["hem"] + 1, w // 2 + 1), 2)[:w]
-                    if f == "south":
-                        lens = lens[::-1]
-                    if min(c["size"][0], c["size"][2]) <= 2 and f in ("east", "west"):  # edge of a cloth: match the front column
-                        fw = c["size"][0]
-                        fr = np.repeat(seed(self.name, b["name"], i, "hem").integers(0, c["hem"] + 1, fw // 2 + 1), 2)[:fw]
-                        lens = np.full(w, fr[0] if f == "east" else fr[-1])
-                    img[np.arange(h)[::-1][:, None] < lens] = 0
+                img[cut] = 0
                 atlas[y0:y0 + h, x0:x0 + w] = img
         self.atlas = atlas
         return atlas
