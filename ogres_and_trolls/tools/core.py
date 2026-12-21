@@ -123,32 +123,39 @@ class Model:
             oy, ox = rng.integers(0, cy), rng.integers(0, cx)
             return g[((y + oy) // cy).astype(int), ((x + ox) // cx).astype(int)]
 
+        def soft(cx, cy):
+            """smooth low-frequency noise: gives clean tone patches instead of speckle"""
+            g = rng.normal(0, 1, (h // cy + 3, w // cx + 3))
+            yy, xx = y / cy + rng.random(), x / cx + rng.random()
+            j, i, fy, fx = yy.astype(int), xx.astype(int), yy % 1, xx % 1
+            return (g[j, i] * (1 - fx) + g[j, i + 1] * fx) * (1 - fy) + (g[j + 1, i] * (1 - fx) + g[j + 1, i + 1] * fx) * fy
+
         if side and h > 1:
             t += .55 - 1.1 * y / (h - 1)
         long_y = size[1] >= max(size[0], size[2])
         if kind == "skin":
-            t += .42 * noise(3, 2) + .28 * noise(2, 1)
+            t += .62 * soft(5, 3)
         elif kind == "fur":
-            t += .75 * noise(1, 4) + .4 * noise(2, 3)
-            t += np.where((x.astype(int) + y.astype(int) // 3) % 3 == 0, -.35, .1)
+            t += .5 * soft(2, 6) + .45 * soft(6, 5)
+            t += np.where((x.astype(int) + y.astype(int) // 4) % 3 == 0, -.4, .1)
         elif kind == "wood":
             if side:
                 t += (.75 * noise(1, 6) if long_y else .75 * noise(6, 1)) + .25 * noise(2, 2)
             else:
                 r = np.maximum(abs(x - (w - 1) / 2), abs(y - (h - 1) / 2))
-                t += np.where(r.astype(int) % 2 == 0, .7, -.4)
+                t += np.where(r.astype(int) % 2 == 0, .45, -.35) + .4 * soft(3, 3)
         elif kind == "metal":
-            t += .9 * np.where(((x + y) // 3).astype(int) % 4 == 0, 1, -.15) + .22 * noise(2, 2)
+            t += .7 * np.where(((x + y) // 3).astype(int) % 5 == 0, 1, -.1) + .3 * soft(5, 5)
         elif kind == "cloth":
-            t += .55 * noise(2, 8) + .2 * noise(1, 1)
+            t += .55 * noise(2, 12) + .25 * soft(4, 4)
         elif kind == "stone":
-            t += .6 * noise(3, 2) + .35 * noise(2, 2)
+            t += .8 * soft(5, 4) + .18 * noise(3, 2)
         elif kind == "ice":
             t += .9 * np.sin((x * 1.0 + y * .6 + rng.integers(0, 6)) * .9) + (.6 - 1.2 * y / max(h - 1, 1) if side else 0)
         elif kind == "leaf":
-            t += .8 * noise(2, 2) + .3 * noise(1, 1)
+            t += .75 * soft(2, 2) + .25 * noise(2, 1)
         else:  # smooth: bone, leather, eyes
-            t += .3 * noise(2, 2)
+            t += .3 * soft(3, 3)
         # soft ambient occlusion on the rim, a light top edge
         if min(w, h) >= 4:
             t[-1] -= .5 if side else .15
@@ -167,6 +174,11 @@ class Model:
             while len(np.unique(q)) < 4 and k < 8:
                 k *= 1.15
                 q = np.clip(np.rint(m + (t - t.mean()) * k), 0, n - 1).astype(int)
+            if len(np.unique(q)) < 4:  # flat or two-valued field: spread tones by rank instead
+                lo = int(np.clip(round(m) - 1, 0, n - 4))
+                jj, ii = np.mgrid[0:t.shape[0], 0:t.shape[1]]
+                rank = np.argsort(np.argsort((t - .02 * (jj + ii)).ravel())).reshape(t.shape) / t.size
+                q = lo + 3 - np.digitize(1 - rank, (.18, .5, .82))
         return q
 
     def overlay(self, img, f, w, h, rng, spec, size, shade, wet):
@@ -238,6 +250,10 @@ class Model:
                     lens = np.repeat(seed(self.name, b["name"], i, "hem").integers(0, c["hem"] + 1, w // 2 + 1), 2)[:w]
                     if f == "south":
                         lens = lens[::-1]
+                    if min(c["size"][0], c["size"][2]) <= 2 and f in ("east", "west"):  # edge of a cloth: match the front column
+                        fw = c["size"][0]
+                        fr = np.repeat(seed(self.name, b["name"], i, "hem").integers(0, c["hem"] + 1, fw // 2 + 1), 2)[:fw]
+                        lens = np.full(w, fr[0] if f == "east" else fr[-1])
                     img[np.arange(h)[::-1][:, None] < lens] = 0
                 atlas[y0:y0 + h, x0:x0 + w] = img
         self.atlas = atlas
@@ -256,10 +272,11 @@ class Model:
             if any(b["rot"]):
                 e["rotation"] = r(b["rot"])
             cs = []
-            for c in b["cubes"]:
+            for i, c in enumerate(b["cubes"]):
+                # a hair of inflation per cube, so touching faces never share a plane (no z-fighting)
+                eps = round(.012 * (i + 1) + .004 * (len(out) % 3), 3)
                 k = {"origin": r(c["origin"]), "size": c["size"], "uv": c["uv"]}
-                if c["inflate"]:
-                    k["inflate"] = c["inflate"]
+                k["inflate"] = round(c["inflate"] + eps, 3)
                 if c["rot"]:
                     k["pivot"], k["rotation"] = r(c["pivot"]), r(c["rot"])
                 cs.append(k)

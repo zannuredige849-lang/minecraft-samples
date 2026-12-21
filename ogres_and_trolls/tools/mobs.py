@@ -13,12 +13,10 @@ SIDES = ((-1, "right"), (1, "left"))
 def hand(m, s, side, x, y, z, w, d, mat, nail, fl=3):
     """Palm-less fist: four finger blocks and a thumb hanging under the forearm."""
     fb = side + "Forearm"
-    n = w // 2 if w <= 8 else 4
     for i in range(3):
         zz = z + i * (d / 3)
         m.cube(fb, (ox(s, x + w - 3, 3), y - fl, zz), (3, fl, max(2, int(d / 3))), mat, shade=.1 - .15 * (i % 2))
     m.cube(fb, (ox(s, x, 3), y - fl + 1, z - 1), (3, fl, 3), mat, rot=(0, 0, 10 * -s))
-    del n
 
 
 def toes(m, s, side, x, z, w, nail, n=3, bone="Foot"):
@@ -192,10 +190,12 @@ def swamp_ogre():
     # cauldron strapped to the back, brimming with slime
     m.bone("cauldron", "chest", (0, 28, 9), (-22, 0, 0))
     m.cube("cauldron", (-9, 23, 9), (18, 13, 15), "iron")
+    m.cube("cauldron", (-7, 24, 3), (14, 9, 6), "hide")  # carrying pad
     m.cube("cauldron", (-10, 35, 8), (20, 3, 17), "iron", shade=.6)
-    m.cube("cauldron", (-8, 37, 10), (16, 2, 13), "slime")
-    m.cube("cauldron", (-4, 39, 13), (4, 2, 4), "slime", shade=.5)
-    m.cube("cauldron", (3, 39, 17), (2, 1, 2), "slime", shade=.8)
+    m.bone("glowSlime", "cauldron", (0, 37, 16))
+    m.cube("glowSlime", (-8, 37, 10), (16, 2, 13), "slime")
+    m.cube("glowSlime", (-4, 39, 13), (4, 2, 4), "slime", shade=.5)
+    m.cube("glowSlime", (3, 39, 17), (2, 1, 2), "slime", shade=.8)
     m.cube("cauldron", (9, 25, 15), (1, 11, 4), "slime", hem=4)
     m.cube("cauldron", (-1, 28, 24), (5, 8, 1), "slime", hem=4)
     m.cube("cauldron", (-8, 21, 11), (3, 2, 3), "iron")
@@ -212,7 +212,7 @@ def swamp_ogre():
             m.cube(b, (mx - r / 2 + 1, my + h + 3, mz - r / 2 + 1), (r - 2, 1, r - 2), "cap", shade=.5, ov=(("patch", "spot", 5, .8),))
     # giant femur
     x = -17.5
-    m.bone("weapon", "rightForearm", (x, 5, -1), (84, 0, 8))
+    m.bone("weapon", "rightForearm", (x, 5, -1), (100, 0, 8))
     m.cube("weapon", (x - 2, -6, -3), (4, 26, 4), "bone", ov=(("crack", "bone", 2),))
     m.cube("weapon", (x - 2.5, 1, -3.5), (5, 7, 5), "hide")
     m.cube("weapon", (x - 6, 19, -4), (6, 7, 6), "bone")
@@ -332,10 +332,10 @@ def ogre_warlord():
     m.cube("weapon", (x - 1.5, 0, -1.5), (3, 20, 3), "leather")
     m.cube("weapon", (x - 2, -2, -2), (4, 3, 4), "gold")
     m.cube("weapon", (x - 2, 19, -4), (4, 3, 8), "gold")
-    m.cube("weapon", (x - 1, 22, -10), (2, 24, 13), "iron", dec={"east": [(8, 3, ["jj", "jj"]), (2, 9, ["Q", "QR", ".Q"])], "west": [(3, 3, ["jj", "jj"]), (10, 9, ["Q", "RQ", "Q"])]})
-    m.cube("weapon", (x - .5, 23, -13), (1, 24, 3), "iron", shade=1.2)
-    m.cube("weapon", (x - 1, 46, -8), (2, 3, 6), "iron", shade=.3)
-    m.cube("weapon", (x - 1, 28, 3), (2, 5, 3), "iron", shade=-.3)
+    m.cube("weapon", (x - 1, 22, -7), (2, 20, 9), "iron", dec={"east": [(5, 3, ["jj", "jj"]), (2, 9, ["Q", "QR", ".Q"])], "west": [(2, 3, ["jj", "jj"]), (6, 9, ["Q", "RQ", "Q"])]})
+    m.cube("weapon", (x - .5, 23, -9), (1, 20, 2), "iron", shade=1.2)
+    m.cube("weapon", (x - 1, 42, -6), (2, 3, 5), "iron", shade=.3)
+    m.cube("weapon", (x - 1, 27, 2), (2, 4, 2), "iron", shade=-.3)
     m.ground(["rightFoot", "leftFoot"])
     return m
 
@@ -372,7 +372,7 @@ def forest_troll():
         "bone": ("smooth", "8a7d5f ada07c ccc19c e4dbbd f6f1df"),
         "hide": ("cloth", "3a2618 54371f 704c2b 8c653b a67f50"),
         "rope": ("wood", "5f4c2c 7f683d a08653 bfa56e"),
-        "stone": ("stone", "3e4044 565a5e 72777a 90959600 aeb2b0".replace("90959600", "909596")),
+        "stone": ("stone", "3e4044 565a5e 72777a 909596 aeb2b0"),
         "nose": ("skin", "5d3b39 7c514a 9c6c5f b98a77"),
         "eye": ("smooth", "140a08 a3260f ffb52b fff0a8"),
         "mouth": ("smooth", "1c0f12 3a1c20 5c302f 80504a"),
@@ -392,7 +392,7 @@ def forest_troll():
     m.bone("chest", "body", (0, 30, 0), (28, 0, 0))
     m.cube("chest", (-9, 29, -5), (18, 12, 10), "skin", faces={"north": "belly"}, dec={"north": [(8, 1, ["ss", "ss", "dd", "ss"])]})
     # leaf mane down the spine
-    for i, (y, z, w, h, rx) in enumerate(((39, 0, 14, 8, 40), (34, 3, 16, 9, 24), (28, 4, 12, 9, 12))):
+    for i, (y, z, w, h, rx) in enumerate(((39, 0, 14, 8, 40), (34, 3, 16, 9, 24), (30, 3, 12, 6, 16))):
         m.cube("chest", (-w / 2, y - h + 4, z + 2), (w, h, 2), "leaf", hem=4, rot=(rx - 30, 0, 0), ov=(("patch", "dead", 1.2, 1.2),), shade=.3 - .3 * i)
     m.cube("chest", (-10, 39, -5), (20, 4, 11), "leaf", hem=3, ov=(("patch", "dead", .8, 1.1),))
     # necklace of teeth and berries
@@ -423,7 +423,7 @@ def forest_troll():
         m.cube("crest", (-w / 2, 47, z), (w, h, 2), "leaf", rot=(18 + 16 * i, 0, 0), shade=.5 - .2 * i, ov=(("patch", "dead", 1.5, .9),))
     m.cube("crest", (-1, 54, -5), (2, 2, 2), "berry")
     for s, side in SIDES:
-        m.bone(side + "Arm", "chest", (10 * s, 39, 0), (-44, 0, -9 * s))
+        m.bone(side + "Arm", "chest", (10 * s, 39, 0), (-46, 0, -10 * s))
         m.cube(side + "Arm", (ox(s, 8, 6), 24, -3), (6, 16, 6), "skin")
         m.cube(side + "Arm", (ox(s, 7.5, 8), 35, -4), (8, 7, 8), "bark", ov=(("drip", "leaf", 3),), rot=(0, 0, 14 * -s))
         m.cube(side + "Arm", (ox(s, 8, 8), 31, -4), (8, 5, 8), "bark", shade=-.4, rot=(0, 0, 8 * -s))
@@ -433,14 +433,14 @@ def forest_troll():
     m.cube("leftForearm", (6.5, 20, -4.5), (9, 4, 9), "leaf", hem=2)
     # stone axe
     x = -11
-    m.bone("weapon", "rightForearm", (x, 6, 0), (96, 0, 0))
-    m.cube("weapon", (x - 1.5, -10, -1.5), (3, 32, 3), "bark")
+    m.bone("weapon", "rightForearm", (x, 6, 0), (72, 0, 0))
+    m.cube("weapon", (x - 1.5, -3, -1.5), (3, 25, 3), "bark")
     m.cube("weapon", (x - 2, 14, -2), (4, 7, 4), "rope", dec={"east": [(0, 1, ["c..c", ".cc.", ".cc.", "c..c"])]})
     m.cube("weapon", (x - 1.5, 13, -9), (3, 9, 8), "stone", ov=(("crack", "stone", 2),))
     m.cube("weapon", (x - 1, 11, -12), (2, 13, 3), "stone", shade=.8)
     m.cube("weapon", (x - 1.5, 15, 2), (3, 5, 4), "stone", shade=-.3)
     m.cube("weapon", (x + 1.5, 9, 0), (1, 6, 3), "leaf", hem=3)
-    m.cube("weapon", (x - 2, -12, -2), (4, 3, 4), "bone")
+    m.cube("weapon", (x - 2, -5, -2), (4, 3, 4), "bone")
     m.ground(["rightFoot", "leftFoot"])
     return m
 
@@ -480,7 +480,7 @@ def frost_troll():
     # low-slung face with three eyes, ram horns, downward tusks
     m.bone("head", "chest", (0, 36, -8), (-44, 0, 0))
     m.cube("head", (-7, 32, -17), (14, 12, 11), "fur", faces={"north": "skin"}, dec={
-        "north": [(0, 0, ["ffffffffffffff", "ff.f.f..f.f.ff", "f....dkkd....f", "f....kwok....f", ".dkkd.dd.dkkd.", ".kwok....kowk.", ".sdds....sdds."])]})
+        "north": [(0, 0, ["ffff.dkkd.ffff", "ff.f.kwok.f.ff", "f....dkkd....f", "f............f", ".dkkd.dd.dkkd.", ".kwok....kowk.", ".sdds....sdds."])]})
     m.cube("head", (-8, 39, -18), (16, 2, 2), "skin", shade=-.6)
     m.cube("head", (-3, 34, -19), (6, 4, 3), "skin", shade=.3, dec={"north": [(0, 2, ["k....k"])]})
     m.cube("head", (-9, 33, -15), (2, 8, 8), "fur", hem=3)
@@ -499,9 +499,9 @@ def frost_troll():
         m.cube(b, (ox(s, 11, 4), 33, -17), (4, 4, 6), "horn", shade=.5)
         m.cube(b, (ox(s, 11.5, 3), 35, -20), (3, 3, 4), "bone")
     for s, side in SIDES:
-        m.bone(side + "Arm", "chest", (15 * s, 36, -1), (-62, 0, -10 * s))
+        m.bone(side + "Arm", "chest", (15 * s, 36, -1), (-70, 0, -14 * s))
         m.cube(side + "Arm", (ox(s, 13, 10), 21, -6), (10, 18, 11), "fur", hem=2)
-        m.bone(side + "Forearm", side + "Arm", (18 * s, 22, 0), (4, 0, 6 * s))
+        m.bone(side + "Forearm", side + "Arm", (18 * s, 22, 0), (-14, 0, 8 * s))
         m.cube(side + "Forearm", (ox(s, 12, 12), 7, -7), (12, 16, 13), "fur", hem=4)
         m.cube(side + "Forearm", (ox(s, 13, 10), 2, -6), (10, 6, 11), "skin")
         m.cube(side + "Forearm", (ox(s, 22, 3), 11, -3), (3, 10, 4), "ice", rot=(0, 0, 14 * s))
@@ -563,11 +563,11 @@ def bridge_troll():
     m.cube("planks", (-16, 27, 7), (32, 2, 4), "rope")
     m.cube("planks", (-16, 40, 7), (32, 2, 4), "rope")
     for s in (-1, 1):
-        m.cube("chest", (ox(s, 8, 3), 30, -9), (3, 16, 1), "rope", rot=(0, 0, 6 * s))
+        m.cube("chest", (ox(s, 8, 3), 30, -9), (3, 15, 1), "wood", shade=-.8)
     # head: boulder brow, drooping nose, moss beard
     m.bone("head", "chest", (0, 42, -6), (-20, 0, 0))
     m.cube("head", (-7, 41, -15), (14, 12, 11), "face", faces={"south": "stone", "up": "stone"}, ov=CR,
-           dec={"north": [(1, 4, ["dkkkd..dkkkd", "dowkd..dkwod", ".sss....sss."])]})
+           dec={"north": [(1, 6, ["kkkk....kkkk", "kowk....kwok", ".ss......ss."])]})
     m.cube("head", (-8, 47, -17), (16, 3, 4), "stone", ov=(("drip", "moss", 2),))
     m.cube("head", (-7, 52, -13), (13, 3, 10), "moss", hem=1)
     m.cube("head", (2, 55, -9), (1, 4, 1), "moss", shade=.6)  # a sprout
@@ -597,17 +597,18 @@ def bridge_troll():
     m.bone("lantern", "pole", (17, 61, -8))
     m.cube("lantern", (16.5, 57, -8.5), (1, 4, 1), "iron", shade=1)
     m.cube("lantern", (14, 55, -11), (6, 2, 6), "iron")
-    m.cube("lantern", (14.5, 49, -10.5), (5, 6, 5), "glow", dec={f: [(0, 0, ["i...i"] * 6)] for f in ("north", "south", "east", "west")})
+    m.bone("glowLantern", "lantern", (17, 55, -8))
+    m.cube("glowLantern", (14.5, 49, -10.5), (5, 6, 5), "glow", dec={f: [(0, 0, ["i...i"] * 6)] for f in ("north", "south", "east", "west")})
     m.cube("lantern", (14, 48, -11), (6, 1, 6), "iron")
     # toll signpost used as a club
     x = -20.5
-    m.bone("weapon", "rightForearm", (x, 8, 0), (74, 0, 6))
-    m.cube("weapon", (x - 2, -8, -2), (4, 40, 4), "wood")
+    m.bone("weapon", "rightForearm", (x, 8, 0), (80, 0, 6))
+    m.cube("weapon", (x - 2, -5, -2), (4, 37, 4), "wood")
     m.cube("weapon", (x - 8, 18, -4), (16, 11, 2), "wood", shade=.4, dec={
         "north": [(1, 1, ["i............i", "", "...eGGGGe....", "..eGggggGe...", "..eGg..GGe...", "..eGggggGe...", "...eGGGGe....", "", "i............i"])]})
     m.cube("weapon", (x - 7, 10, -4), (13, 6, 2), "wood", shade=-.2, rot=(0, 0, 9), dec={"north": [(2, 2, ["ee.e.ee.e", "e..ee.e.e"])]})
     m.cube("weapon", (x - 2.5, 30, -2.5), (5, 2, 5), "iron")
-    m.cube("weapon", (x - 3, -10, -3), (6, 4, 6), "stone", ov=(("drip", "moss", 2),))
+    m.cube("weapon", (x - 3, -8, -3), (6, 4, 6), "stone", ov=(("drip", "moss", 2),))
     m.ground(["rightFoot", "leftFoot"])
     return m
 
