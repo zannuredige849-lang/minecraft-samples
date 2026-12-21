@@ -1,0 +1,171 @@
+<title>Ogres and trolls</title>
+<meta name="claude:search" content="Interactive 3D viewer for six Minecraft Bedrock mobs: hill ogre, swamp ogre, two-headed ogre warlord, forest troll, frost troll and bridge troll. Turn and zoom each voxel model, play its idle, walk and attack animations, compare it with a player and see the 4 to 6 colour tones of every material. Model viewer, mob showcase, bestiary.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b2115;--mid:#8a5a30;--hi:#e6c284;--ink:#fbf6ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;transition:background .3s}
+main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);min-height:100%}
+#stage{position:relative;height:100vh;height:100svh;position:sticky;top:0;background:radial-gradient(circle at 50% 42%,var(--mid),var(--bg) 78%);touch-action:pan-y;cursor:grab;overflow:hidden}
+#stage:active{cursor:grabbing}
+#stage canvas{display:block;width:100%;height:100%}
+#stage:focus-visible,button:focus-visible{outline:3px solid var(--hi);outline-offset:-3px}
+#hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:14px;pointer-events:none;opacity:.85}
+.side{padding:28px max(24px,env(safe-area-inset-right,0px)) 40px 28px}
+h1{font:600 clamp(34px,4vw,50px)/1.05 "Pixelify Sans",Rubik,sans-serif;margin:0 0 10px}
+h2{font-size:17px;font-weight:500;margin:30px 0 10px}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+#who{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:24px}
+#who button{padding:0;aspect-ratio:1;background:var(--mid);opacity:.62;overflow:hidden}
+#who button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--hi)}
+#who canvas{display:block;width:100%;height:100%;image-rendering:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.row button{padding:0 16px;background:color-mix(in srgb,var(--mid) 60%,var(--bg));flex:1 0 auto}
+.row button[aria-pressed=true]{background:var(--hi);color:#1b1710;font-weight:500}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0 0}
+dt{font-size:14px;opacity:.85}dd{margin:0;font:600 26px/1.15 "Pixelify Sans",Rubik,sans-serif}
+#tones{display:grid;gap:8px}
+#tones div{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;font-size:14px}
+#tones span:last-child{display:flex;height:26px}#tones i{flex:1}
+small{display:block;font-size:14px;opacity:.85;margin-top:26px}
+@media(max-width:760px){main{display:block}#stage{height:58svh;position:relative}.side{padding:18px max(16px,env(safe-area-inset-right,0px)) 36px max(16px,env(safe-area-inset-left,0px))}}
+</style>
+<main>
+<div id="stage" tabindex="0" role="application" aria-label="3D model. Drag or use arrow keys to turn, plus and minus to zoom"><p id="hint">Loading models…</p></div>
+<div class="side">
+  <div id="who" role="group" aria-label="Choose a mob"></div>
+  <h1 id="name">Ogres and trolls</h1>
+  <p id="line"></p>
+  <div class="row" id="act" role="group" aria-label="Animation"></div>
+  <div class="row"><button id="size" aria-pressed="false">Player for size</button><button id="spin" aria-pressed="false">Auto turn</button></div>
+  <dl id="stats"></dl>
+  <h2>Colour tones per material</h2>
+  <div id="tones"></div>
+  <small>These are the add-on's own models, textures and animations, drawn in the browser. In-game lighting will look slightly different.</small>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="mcview.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LOOK = {
+  hill_ogre: ['#2c2013', '#8a5a30', '#e6c284', '#6f8f3c', 'Heavy brute of the hills with a boar skull on its shoulder and an iron-studded club.'],
+  swamp_ogre: ['#18220f', '#4e6430', '#c4f083', '#4b5a2c', 'Wide toad-faced ogre. Carries a slime cauldron on its back; its hits poison.'],
+  ogre_warlord: ['#2a1416', '#7a3f3c', '#e8b844', '#b98a4a', 'Rare two-headed chief in iron and gold. The heads look and snarl separately.'],
+  forest_troll: ['#14231f', '#4b7565', '#a6c457', '#4c7a34', 'Lean, long-armed and quick. Leaves and bark grow on it, and it slowly heals.'],
+  frost_troll: ['#13263a', '#4a7ca3', '#b9e5f3', '#dfeaf0', 'Three-eyed ape-like troll with ram horns and ice growing from its back. Its slam slows you.'],
+  bridge_troll: ['#1d2024', '#5d6470', '#ffc857', '#7d8078', 'Living stone in moss. Wears planks of its bridge, a lit lantern and a toll sign for a club.'],
+};
+const LABEL = { hit: { poison: 'Poison', slowness: 'Slowness' } };
+const stage = $('stage'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 900);
+const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(gl.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a837a, .74));
+const sun = new THREE.DirectionalLight(0xfff1dc, .5); sun.position.set(60, 130, -90); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 80, bottom: -60, near: 10, far: 320 }); sun.shadow.bias = -.002; sun.shadow.normalBias = .6;
+scene.add(sun);
+
+const floor = new THREE.Group(); scene.add(floor);
+const rnd = (i) => { const x = Math.sin(i * 91.7 + 3.1) * 43758.5; return x - Math.floor(x); };
+for (let i = 0; i < 49; i++) {
+  const x = i % 7 - 3, z = Math.floor(i / 7) - 3; if (Math.abs(x) + Math.abs(z) > 4) continue;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(16, 16, 16), new THREE.MeshLambertMaterial());
+  b.position.set(x * 16, -8, z * 16); b.receiveShadow = true; b.userData.k = .86 + rnd(i) * .2; floor.add(b);
+}
+const player = new THREE.Group(), pm = new THREE.MeshLambertMaterial({ color: 0xd9d4c8 });
+for (const [w, h, d, x, y] of [[8, 8, 8, 0, 28], [8, 12, 4, 0, 18], [4, 12, 4, -6, 18], [4, 12, 4, 6, 18], [3.9, 12, 4, -2, 6], [3.9, 12, 4, 2, 6]]) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pm); b.position.set(x, y, 0); b.castShadow = true; player.add(b);
+}
+player.position.set(27, 0, -26); player.visible = false; scene.add(player);
+
+let mobs = [], cur, act = calm ? 'pose' : 'idle', t0 = 0, yaw = .55, pitch = .2, dist = 190, spin = !calm, blend = 1, last = 0, clock = 0;
+const lit = (c, k) => new THREE.Color(c).multiplyScalar(k);
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; clock += dt;
+  if (!cur) return;
+  if (spin) yaw += dt * .35;
+  const t = clock - t0, L = [], q = { query: { life_time: clock, target_x_rotation: 0, target_y_rotation: 0 }, variable: { walk: 1, phase: t * cur.pace } };
+  if (act !== 'pose') L.push({ anim: cur.anims.idle, t });
+  if (act === 'walk') L.push({ anim: cur.anims.walk, t, w: Math.min(1, t * 3) });
+  if (act === 'attack') L.push({ anim: cur.anims.attack, t: t % 1.7 });
+  MCView.pose(cur.model, L, q);
+  draw();
+}
+function draw() {
+  const y = cur.height * 8 + 1, d = dist * Math.max(1, .82 / cam.aspect);
+  cam.position.set(d * Math.sin(yaw) * Math.cos(pitch), y + d * Math.sin(pitch), -d * Math.cos(yaw) * Math.cos(pitch));
+  cam.lookAt(0, y, 0); gl.render(scene, cam);
+}
+function size() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur) draw();
+}
+function pick(id) {
+  if (cur) scene.remove(cur.model.root);
+  cur = mobs.find((m) => m.id === id) || mobs[0]; scene.add(cur.model.root); t0 = clock;
+  const [bg, mid, hi, ground, line] = LOOK[cur.id], r = document.documentElement.style;
+  r.setProperty('--bg', bg); r.setProperty('--mid', mid); r.setProperty('--hi', hi);
+  floor.children.forEach((b) => b.material.color.copy(lit(ground, b.userData.k)));
+  dist = 130 + cur.height * 24;
+  $('name').textContent = cur.name; $('line').textContent = line;
+  const st = [['Health', cur.hp], ['Damage', cur.dmg], ['Blocks tall', cur.height], ['Cubes', cur.cubes]];
+  $('stats').replaceChildren(...st.map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; d.append(a, b); return d; }));
+  $('tones').replaceChildren(...Object.entries(cur.ramps).filter(([k]) => k !== 'eye' && k !== 'mouth').map(([k, v]) => {
+    const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = k[0].toUpperCase() + k.slice(1);
+    b.append(...v.map((c) => { const i = document.createElement('i'); i.style.background = c; return i; })); d.append(a, b); return d;
+  }));
+  for (const b of $('who').children) b.setAttribute('aria-pressed', b.dataset.id === cur.id);
+}
+function setAct(a) { act = a; t0 = clock; for (const b of $('act').children) b.setAttribute('aria-pressed', b.dataset.a === a); }
+for (const [a, l] of [['idle', 'Idle'], ['walk', 'Walk'], ['attack', 'Attack'], ['pose', 'Still']]) {
+  const b = document.createElement('button'); b.textContent = l; b.dataset.a = a; b.id = 'act-' + a; b.onclick = () => setAct(a); $('act').append(b);
+}
+setAct(act);
+const setSpin = (v) => { spin = v; $('spin').setAttribute('aria-pressed', v); };
+$('spin').onclick = () => setSpin(!spin); setSpin(spin);
+$('size').onclick = (e) => { player.visible = !player.visible; if (player.visible) { setSpin(false); yaw = -.45; pitch = .16; } e.target.setAttribute('aria-pressed', player.visible); };
+
+const pts = new Map(); let pinch = 0;
+const zoom = (k) => { dist = Math.min(340, Math.max(70, dist * k)); };
+stage.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); stage.setPointerCapture(e.pointerId); setSpin(false); pinch = 0; $('hint').hidden = true; });
+stage.addEventListener('pointermove', (e) => {
+  const p = pts.get(e.pointerId); if (!p) return;
+  if (pts.size === 1) { yaw += (e.clientX - p[0]) * .009; pitch = Math.min(1.35, Math.max(-.1, pitch + (e.clientY - p[1]) * .007)); }
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; }
+});
+for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, (e) => { pts.delete(e.pointerId); pinch = 0; });
+stage.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, { passive: false });
+stage.addEventListener('keydown', (e) => {
+  const k = { ArrowLeft: () => yaw -= .15, ArrowRight: () => yaw += .15, ArrowUp: () => pitch = Math.min(1.35, pitch + .1), ArrowDown: () => pitch = Math.max(-.1, pitch - .1), '+': () => zoom(.9), '=': () => zoom(.9), '-': () => zoom(1.1) }[e.key];
+  if (k) { e.preventDefault(); setSpin(false); k(); }
+});
+
+(async () => {
+  mobs = await (await fetch('mobs.json')).json();
+  for (const m of mobs) {
+    const map = await MCView.texture(m.tex), mat = new THREE.MeshLambertMaterial({ map, alphaTest: .5, side: THREE.DoubleSide }), glow = new THREE.MeshBasicMaterial({ map, alphaTest: .5 });
+    m.model = MCView.build(m.geo, mat);
+    m.pace = { ogre: 300, troll: 260 }[m.id.split('_').find((x) => x === 'ogre' || x === 'troll')];
+    m.model.root.traverse((o) => { if (o.isMesh && o.name.startsWith('glow')) o.material = glow; });
+    // portrait for the picker
+    const c = document.createElement('canvas'), b = document.createElement('button'), p = new THREE.Vector3(), pc = new THREE.PerspectiveCamera(22, 1, 1, 400);
+    scene.add(m.model.root); floor.visible = false; m.model.root.updateMatrixWorld(true); m.model.bones.head.o.getWorldPosition(p); if (m.id === 'ogre_warlord') p.x = 0;
+    pc.position.set(p.x + 26, p.y + 14, p.z - 105); pc.lookAt(p.x, p.y + 3, p.z);
+    gl.setPixelRatio(1); gl.setSize(160, 160, false); gl.render(scene, pc); c.width = c.height = 160; c.getContext('2d').drawImage(gl.domElement, 0, 0);
+    scene.remove(m.model.root); floor.visible = true;
+    b.append(c); b.dataset.id = b.id = m.id; b.setAttribute('aria-label', m.name); b.title = m.name; b.onclick = () => { pick(m.id); history.replaceState(null, '', '#' + m.id); }; $('who').append(b);
+  }
+  $('hint').textContent = 'Drag to turn, pinch or scroll to zoom';
+  size(); pick(location.hash.slice(1)); addEventListener('hashchange', () => pick(location.hash.slice(1)));
+  const ro = new ResizeObserver(size); ro.observe(stage); requestAnimationFrame(frame);
+})().catch((e) => { $('hint').textContent = 'The models did not load. Reload the page to try again.'; console.error(e); });
+}
+</script>

@@ -1,0 +1,46 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "ot:frost_troll",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/ot/frost_troll"
+   },
+   "geometry": {
+    "default": "geometry.ot.frost_troll"
+   },
+   "render_controllers": [
+    "controller.render.ot.default",
+    "controller.render.ot.glow"
+   ],
+   "scripts": {
+    "pre_animation": [
+     "variable.walk = math.clamp(query.modified_move_speed * 2.5, 0.0, 1.0);",
+     "variable.phase = query.modified_distance_moved * 51.2;"
+    ],
+    "animate": [
+     "idle",
+     {
+      "walk": "query.modified_move_speed > 0.02"
+     },
+     "look_at_target",
+     "attack_controller"
+    ]
+   },
+   "animations": {
+    "idle": "animation.ot.frost_troll.idle",
+    "walk": "animation.ot.frost_troll.walk",
+    "look_at_target": "animation.ot.frost_troll.look_at_target",
+    "attack": "animation.ot.frost_troll.attack",
+    "attack_controller": "controller.animation.ot.attack"
+   },
+   "spawn_egg": {
+    "base_color": "#C4D4DB",
+    "overlay_color": "#3F6B93"
+   }
+  }
+ }
+}

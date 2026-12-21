@@ -1,0 +1,46 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "ot:hill_ogre",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/ot/hill_ogre"
+   },
+   "geometry": {
+    "default": "geometry.ot.hill_ogre"
+   },
+   "render_controllers": [
+    "controller.render.ot.default",
+    "controller.render.ot.glow"
+   ],
+   "scripts": {
+    "pre_animation": [
+     "variable.walk = math.clamp(query.modified_move_speed * 2.5, 0.0, 1.0);",
+     "variable.phase = query.modified_distance_moved * 50.5;"
+    ],
+    "animate": [
+     "idle",
+     {
+      "walk": "query.modified_move_speed > 0.02"
+     },
+     "look_at_target",
+     "attack_controller"
+    ]
+   },
+   "animations": {
+    "idle": "animation.ot.hill_ogre.idle",
+    "walk": "animation.ot.hill_ogre.walk",
+    "look_at_target": "animation.ot.hill_ogre.look_at_target",
+    "attack": "animation.ot.hill_ogre.attack",
+    "attack_controller": "controller.animation.ot.attack"
+   },
+   "spawn_egg": {
+    "base_color": "#A8743D",
+    "overlay_color": "#5C3E2B"
+   }
+  }
+ }
+}

@@ -1,0 +1,300 @@
+{
+ "entity_sounds": {
+  "entities": {
+   "ot:hill_ogre": {
+    "volume": 1.0,
+    "pitch": [
+     0.75,
+     0.85
+    ],
+    "events": {
+     "ambient": {
+      "sound": "mob.ravager.ambient",
+      "volume": 1.0,
+      "pitch": [
+       0.75,
+       0.85
+      ]
+     },
+     "hurt": {
+      "sound": "mob.ravager.hurt",
+      "volume": 1.0,
+      "pitch": [
+       0.75,
+       0.85
+      ]
+     },
+     "death": {
+      "sound": "mob.ravager.death",
+      "volume": 1.0,
+      "pitch": [
+       0.75,
+       0.85
+      ]
+     },
+     "attack": {
+      "sound": "mob.ravager.bite",
+      "volume": 1.0,
+      "pitch": [
+       0.75,
+       0.85
+      ]
+     },
+     "step": {
+      "sound": "mob.ravager.step",
+      "volume": 0.5,
+      "pitch": [
+       0.75,
+       0.85
+      ]
+     }
+    }
+   },
+   "ot:swamp_ogre": {
+    "volume": 1.0,
+    "pitch": [
+     0.56,
+     0.64
+    ],
+    "events": {
+     "ambient": {
+      "sound": "mob.hoglin.ambient",
+      "volume": 1.0,
+      "pitch": [
+       0.56,
+       0.64
+      ]
+     },
+     "hurt": {
+      "sound": "mob.hoglin.hurt",
+      "volume": 1.0,
+      "pitch": [
+       0.56,
+       0.64
+      ]
+     },
+     "death": {
+      "sound": "mob.hoglin.death",
+      "volume": 1.0,
+      "pitch": [
+       0.56,
+       0.64
+      ]
+     },
+     "attack": {
+      "sound": "mob.hoglin.attack",
+      "volume": 1.0,
+      "pitch": [
+       0.56,
+       0.64
+      ]
+     },
+     "step": {
+      "sound": "mob.hoglin.step",
+      "volume": 0.5,
+      "pitch": [
+       0.56,
+       0.64
+      ]
+     }
+    }
+   },
+   "ot:ogre_warlord": {
+    "volume": 1.0,
+    "pitch": [
+     0.58,
+     0.66
+    ],
+    "events": {
+     "ambient": {
+      "sound": "mob.ravager.ambient",
+      "volume": 1.0,
+      "pitch": [
+       0.58,
+       0.66
+      ]
+     },
+     "hurt": {
+      "sound": "mob.ravager.hurt",
+      "volume": 1.0,
+      "pitch": [
+       0.58,
+       0.66
+      ]
+     },
+     "death": {
+      "sound": "mob.ravager.death",
+      "volume": 1.0,
+      "pitch": [
+       0.58,
+       0.66
+      ]
+     },
+     "attack": {
+      "sound": "mob.ravager.bite",
+      "volume": 1.0,
+      "pitch": [
+       0.58,
+       0.66
+      ]
+     },
+     "step": {
+      "sound": "mob.ravager.step",
+      "volume": 0.5,
+      "pitch": [
+       0.58,
+       0.66
+      ]
+     }
+    }
+   },
+   "ot:forest_troll": {
+    "volume": 1.0,
+    "pitch": [
+     0.66,
+     0.74
+    ],
+    "events": {
+     "ambient": {
+      "sound": "mob.piglin_brute.ambient",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "hurt": {
+      "sound": "mob.piglin_brute.hurt",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "death": {
+      "sound": "mob.piglin_brute.death",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "attack": {
+      "sound": "mob.piglin_brute.angry",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "step": {
+      "sound": "mob.piglin_brute.step",
+      "volume": 0.5,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     }
+    }
+   },
+   "ot:frost_troll": {
+    "volume": 1.0,
+    "pitch": [
+     0.66,
+     0.74
+    ],
+    "events": {
+     "ambient": {
+      "sound": "mob.polarbear.idle",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "hurt": {
+      "sound": "mob.polarbear.hurt",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "death": {
+      "sound": "mob.polarbear.death",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "attack": {
+      "sound": "mob.polarbear.warning",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "step": {
+      "sound": "mob.polarbear.step",
+      "volume": 0.5,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     }
+    }
+   },
+   "ot:bridge_troll": {
+    "volume": 1.0,
+    "pitch": [
+     0.66,
+     0.74
+    ],
+    "events": {
+     "ambient": {
+      "sound": "mob.warden.idle",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "hurt": {
+      "sound": "mob.irongolem.hit",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "death": {
+      "sound": "mob.irongolem.death",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "attack": {
+      "sound": "mob.irongolem.throw",
+      "volume": 1.0,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     },
+     "step": {
+      "sound": "mob.irongolem.walk",
+      "volume": 0.5,
+      "pitch": [
+       0.66,
+       0.74
+      ]
+     }
+    }
+   }
+  }
+ }
+}

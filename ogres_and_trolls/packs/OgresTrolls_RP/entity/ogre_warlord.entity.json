@@ -1,0 +1,46 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "ot:ogre_warlord",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/ot/ogre_warlord"
+   },
+   "geometry": {
+    "default": "geometry.ot.ogre_warlord"
+   },
+   "render_controllers": [
+    "controller.render.ot.default",
+    "controller.render.ot.glow"
+   ],
+   "scripts": {
+    "pre_animation": [
+     "variable.walk = math.clamp(query.modified_move_speed * 2.5, 0.0, 1.0);",
+     "variable.phase = query.modified_distance_moved * 42.6;"
+    ],
+    "animate": [
+     "idle",
+     {
+      "walk": "query.modified_move_speed > 0.02"
+     },
+     "look_at_target",
+     "attack_controller"
+    ]
+   },
+   "animations": {
+    "idle": "animation.ot.ogre_warlord.idle",
+    "walk": "animation.ot.ogre_warlord.walk",
+    "look_at_target": "animation.ot.ogre_warlord.look_at_target",
+    "attack": "animation.ot.ogre_warlord.attack",
+    "attack_controller": "controller.animation.ot.attack"
+   },
+   "spawn_egg": {
+    "base_color": "#774D4A",
+    "overlay_color": "#C68A2A"
+   }
+  }
+ }
+}
